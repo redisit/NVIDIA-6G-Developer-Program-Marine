@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "NVIDIA 6G Developer Program - Marine: ray-traced maritime channels in a GPU 5G NR receiver"
+authors:
+  - family-names: Ramli
+    given-names: Redi
+    affiliation: "FSSD Connectivity Lab"
+repository-code: "https://github.com/redisit/NVIDIA-6G-Developer-Program-Marine"
+url: "https://rediramli.web.id/labresearch/"
+license: MIT
+date-released: 2026-12-16
+keywords: [6G, maritime connectivity, Sionna, NVIDIA Aerial, ray tracing, 5G NR]
