@@ -1,16 +1,22 @@
 # NVIDIA 6G Developer Program - Marine
 
-GPU-accelerated wireless research for **maritime connectivity**, built while taking part in the
-[NVIDIA 6G Developer Program](https://developer.nvidia.com/6g-program).
+## 1. Project Overview
 
-The question behind this repository: *what does a 5G/6G link actually experience on a vessel moving
-through busy coastal waters, and how far can NVIDIA's open 6G stack (Sionna, Aerial) take us in
-answering it on modest hardware?*
+This project is part of our research at the FSSD Connectivity Lab following our acceptance into
+the [NVIDIA 6G Developer Program](https://developer.nvidia.com/6g-program).
 
-The work goes in three steps. It starts from the radio physics of the sea. It then validates each
-NVIDIA tool on its own. Finally it connects them: channels ray-traced along a real vessel route are
-fed into the GPU 5G NR receiver. That last step produced the first real finding of this repository
-(see [Experiment 05](#experiment-05--ray-traced-maritime-channels-in-a-5g-nr-uplink-receiver)).
+The objective is to understand what 5G and future 6G links actually experience at sea: how
+electromagnetic waves propagate over water, why vessels in busy coastal waters lose service where
+coverage maps say they should have it, and how AI-native radio access networks could make
+maritime links more reliable.
+
+The project begins with the radio physics of the sea, modelled in Python. It then brings up NVIDIA's
+GPU-accelerated 6G stack on modest lab hardware: Sionna, Sionna RT, Aerial cuPHY and pyAerial. The
+last step connects the tools. Channels ray-traced along a real vessel route are fed into the GPU 5G NR
+receiver, and that produced the first real finding of this repository (see
+[Experiment 05](#experiment-05--ray-traced-maritime-channels-in-a-5g-nr-uplink-receiver)). The
+work continues toward learned channel estimation and a digital twin of a coastal area with NVIDIA
+Aerial Omniverse Digital Twin.
 
 Lab notebook with longer write-ups: **[FSSD Connectivity Lab](https://rediramli.web.id/labresearch/)**
 
@@ -20,20 +26,21 @@ Lab notebook with longer write-ups: **[FSSD Connectivity Lab](https://rediramli.
 
 ## Contents
 
-1. [Research objectives](#1-research-objectives)
-2. [Hardware and software](#2-hardware-and-software)
-3. [Radio physics over the sea](#3-radio-physics-over-the-sea)
-4. [Experiments](#4-experiments)
-5. [Key findings](#5-key-findings)
-6. [Limitations](#6-limitations)
-7. [Roadmap](#7-roadmap)
-8. [Reproducing the experiments](#8-reproducing-the-experiments)
-9. [Resources](#9-resources)
-10. [Author](#10-author)
+1. [Project Overview](#1-project-overview)
+2. [Research objectives](#2-research-objectives)
+3. [Hardware and software](#3-hardware-and-software)
+4. [Radio physics over the sea](#4-radio-physics-over-the-sea)
+5. [Experiments](#5-experiments)
+6. [Key findings](#6-key-findings)
+7. [Limitations](#7-limitations)
+8. [Roadmap](#8-roadmap)
+9. [Reproducing the experiments](#9-reproducing-the-experiments)
+10. [Resources](#10-resources)
+11. [Author](#11-author)
 
 ---
 
-## 1. Research objectives
+## 2. Research objectives
 
 - Understand the propagation physics that make the sea different from land: sea-surface
   reflection, earth curvature and long coastline echoes.
@@ -46,7 +53,7 @@ Lab notebook with longer write-ups: **[FSSD Connectivity Lab](https://rediramli.
 - Work towards a **digital twin for maritime connectivity**: measurements, ray tracing and
   link-level simulation in one loop.
 
-## 2. Hardware and software
+## 3. Hardware and software
 
 The setup is deliberately modest. Everything below runs on **one 8 GB laptop GPU** that is also
 serving a TelecomGPT language model (about 6.6 GB). Every experiment therefore fits in roughly
@@ -63,13 +70,13 @@ serving a TelecomGPT language model (about 6.6 GB). Every experiment therefore f
 | Aerial | Aerial CUDA-Accelerated RAN 26-2 container (CUDA 13.3), cuPHY built for `sm_120` |
 | pyAerial | Built from the same release (`pyaerial-x86` preset) |
 
-## 3. Radio physics over the sea
+## 4. Radio physics over the sea
 
 Script: [`experiments/00_marine_fundamentals/marine_fundamentals.py`](experiments/00_marine_fundamentals/marine_fundamentals.py)
 (NumPy + Matplotlib only, no GPU needed). Its printed output is in
 [`output.txt`](experiments/00_marine_fundamentals/output.txt).
 
-### 3.1 Wavelength and free-space path loss
+### 4.1 Wavelength and free-space path loss
 
 $$
 \lambda=\frac{c}{f},\qquad FSPL=20\log_{10}\left(\frac{4\pi d f}{c}\right)
@@ -88,7 +95,7 @@ the coverage. Mid-band capacity (2.6 / 3.5 GHz) is available closer to shore.
 
 ![FSPL for maritime bands](images/f1_fspl_maritime_bands.png)
 
-### 3.2 The sea is a mirror: two-ray propagation
+### 4.2 The sea is a mirror: two-ray propagation
 
 Over open water, the receiver sees the direct path plus a strong reflection from the sea surface.
 The two paths add with a phase difference:
@@ -115,7 +122,7 @@ the −100 to −109 dB that Sionna RT finds along the route in Experiment 05.
 
 ![Two-ray model over sea](images/f2_two_ray_sea.png)
 
-### 3.3 Radio horizon
+### 4.3 Radio horizon
 
 The earth's curvature, with standard refraction (an effective radius of 4/3 of the earth's), limits
 line of sight:
@@ -132,7 +139,7 @@ $$
 
 ![Radio horizon](images/f3_radio_horizon.png)
 
-### 3.4 Long echoes and the OFDM cyclic prefix
+### 4.4 Long echoes and the OFDM cyclic prefix
 
 An echo that travels $\Delta d$ further than the direct path arrives $\Delta t = \Delta d / c$
 later. OFDM absorbs echoes that fall inside the cyclic prefix (CP). The normal CP is about 7% of
@@ -150,7 +157,7 @@ outside the CP at any mid-band numerology. Experiment 05 shows what this does to
 
 ![Echo delay vs cyclic prefix](images/f4_echo_vs_cyclic_prefix.png)
 
-### 3.5 Uplink link budget
+### 4.5 Uplink link budget
 
 $$
 N=kTB,\qquad SNR_{RE} = \underbrace{P_{UE}-10\log_{10}N_{RE}}_{\text{power per resource element}} + G_{path} - \underbrace{(-174+10\log_{10}\Delta f + NF)}_{\text{noise per resource element}}
@@ -166,7 +173,7 @@ $$
 With a path gain of −103 dB this gives an SNR of 9.1 dB. The Shannon bound $C=B\log_2(1+SNR)$ over
 100 MHz is then about 318 Mbps.
 
-## 4. Experiments
+## 5. Experiments
 
 | # | Experiment | Tool | Folder |
 |---|---|---|---|
@@ -286,7 +293,7 @@ The coastal scene and the route come from a partner measurement campaign and are
 distributed** here. The scripts work with any Mitsuba scene and any CSV of positions; see the
 docstrings.
 
-## 5. Key findings
+## 6. Key findings
 
 - Over the sea, line of sight does **not** mean an easy channel. The sea-surface reflection gives
   deep two-ray fades near the site and a low K-factor (about 3 dB) along the route.
@@ -300,19 +307,19 @@ docstrings.
 - The full NVIDIA stack (Sionna, Sionna RT, Aerial cuPHY, pyAerial) runs on an 8 GB laptop GPU next
   to an LLM. Small labs can do AI-native 6G research.
 
-## 6. Limitations
+## 7. Limitations
 
 - Channels are applied in the frequency domain and are static within a slot. True inter-symbol
   interference from out-of-CP echoes is not simulated in the time domain, so real performance on
   the failing stretch is likely worse.
 - The study uses isotropic antennas, a single site, no Doppler and no sea-state (wave) dynamics.
 - The land geometry is simplified, with generic materials.
-- The two-ray and radio-horizon models in Section 3 assume a flat, calm sea plus a 4/3-earth
+- The two-ray and radio-horizon models in Section 4 assume a flat, calm sea plus a 4/3-earth
   correction. Ducting and evaporation layers over the sea are not modelled.
 - The full over-the-air Aerial L1 needs a fronthaul NIC and a radio unit, which this lab does not
   have.
 
-## 7. Roadmap
+## 8. Roadmap
 
 - [x] NVIDIA 6G Developer Program membership
 - [x] Docker + NVIDIA Container Toolkit on the lab GPU
@@ -331,7 +338,7 @@ docstrings.
 - [ ] Aerial Omniverse Digital Twin for a coastal area
 - [ ] Edge inference on the Jetson Orin NX
 
-## 8. Reproducing the experiments
+## 9. Reproducing the experiments
 
 ```bash
 # 00: no GPU needed
@@ -351,7 +358,7 @@ Each experiment folder has its own script docstring with exact usage. The pyAeri
 inside the Aerial container with the pyAerial virtual environment active. Copy
 `experiments/common/aerial_small_caps.py` next to them.
 
-## 9. Resources
+## 10. Resources
 
 - [NVIDIA 6G Developer Program](https://developer.nvidia.com/6g-program)
 - [NVIDIA Sionna](https://github.com/NVlabs/sionna) and [Sionna RT](https://nvlabs.github.io/sionna/rt/)
@@ -361,7 +368,7 @@ inside the Aerial container with the pyAerial virtual environment active. Copy
 - 3GPP TS 38.211: NR physical channels and modulation (numerology, cyclic prefix)
 - ITU-R P.527: electrical characteristics of the surface of the earth (sea water)
 
-## 10. Author
+## 11. Author
 
 **Redi Ramli**, FSSD Connectivity Lab
 
