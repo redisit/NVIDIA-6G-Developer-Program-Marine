@@ -1,0 +1,33 @@
+FSPL at 1 km and 10 km:
+   700 MHz: λ =  42.83 cm, FSPL(1 km) =  89.35 dB, FSPL(10 km) = 109.35 dB
+   1.8 GHz: λ =  16.66 cm, FSPL(1 km) =  97.55 dB, FSPL(10 km) = 117.55 dB
+  2.65 GHz: λ =  11.31 cm, FSPL(1 km) = 100.91 dB, FSPL(10 km) = 120.91 dB
+   3.5 GHz: λ =   8.57 cm, FSPL(1 km) = 103.33 dB, FSPL(10 km) = 123.33 dB
+    28 GHz: λ =   1.07 cm, FSPL(1 km) = 121.39 dB, FSPL(10 km) = 141.39 dB
+
+Two-ray model at 2.65 GHz, BS 35.0 m, ship 3.0 m: sea ε_c = 70 - j33.9, breakpoint 4·h1·h2/λ = 3.71 km
+  V-pol path gain at    1 km:  -102.0 dB (free space  -100.9 dB)
+  V-pol path gain at    5 km:  -110.2 dB (free space  -114.9 dB)
+  V-pol path gain at   10 km:  -120.4 dB (free space  -120.9 dB)
+  H-pol path gain at    1 km:  -102.1 dB (free space  -100.9 dB)
+  H-pol path gain at    5 km:  -109.6 dB (free space  -114.9 dB)
+  H-pol path gain at   10 km:  -120.1 dB (free space  -120.9 dB)
+
+Radio horizon (4/3 earth): d = 4.12 (√h1 + √h2) km
+  BS  35 m, vessel  3 m ->  31.5 km
+  BS  35 m, vessel 10 m ->  37.4 km
+  BS 100 m, vessel  3 m ->  48.3 km
+
+NR normal cyclic prefix (7% of the symbol) and the path-length it covers:
+  SCS   15 kHz: CP  4.69 µs <->   1405 m extra path
+  SCS   30 kHz: CP  2.34 µs <->    703 m extra path
+  SCS   60 kHz: CP  1.17 µs <->    351 m extra path
+  a 10 µs echo = 2998 m of extra path
+
+Thermal noise kTB over 100 MHz: -94.0 dBm (+5 dB NF -> -89.0 dBm)
+Per resource element: UE 23 dBm / 3276 RE = -12.2 dBm, noise -124.2 dBm -> SNR_RE = 112.1 dB + path gain
+  path gain -100 dB -> SNR  12.1 dB, Shannon bound over 100 MHz    410 Mbps
+  path gain -103 dB -> SNR   9.1 dB, Shannon bound over 100 MHz    318 Mbps
+  path gain -108 dB -> SNR   4.1 dB, Shannon bound over 100 MHz    183 Mbps
+
+Figures written to images/
